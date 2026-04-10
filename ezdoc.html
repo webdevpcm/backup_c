@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EzDoc — AI Document Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  /* Dark palette */
+  --bg-0:#080a0f;
+  --bg-1:#0d1117;
+  --bg-2:#161b24;
+  --bg-3:#1e2530;
+  --bg-4:#252d3a;
+  --bg-5:#2d3748;
+
+  /* Borders */
+  --b0:rgba(255,255,255,.04);
+  --b1:rgba(255,255,255,.08);
+  --b2:rgba(255,255,255,.14);
+  --b3:rgba(255,255,255,.22);
+
+  /* Text */
+  --t0:#f0f4ff;
+  --t1:#b8c4d8;
+  --t2:#7a8ba0;
+  --t3:#4a5568;
+
+  /* Accents */
+  --cyan:#00d4ff;
+  --cyan-d:#0099cc;
+  --cyan-bg:rgba(0,212,255,.08);
+  --cyan-bg2:rgba(0,212,255,.15);
+  --green:#00e87a;
+  --green-bg:rgba(0,232,122,.08);
+  --amber:#ffab40;
+  --amber-bg:rgba(255,171,64,.08);
+  --red:#ff5252;
+  --red-bg:rgba(255,82,82,.08);
+  --purple:#b388ff;
+  --purple-bg:rgba(179,136,255,.08);
+
+  --r:8px;--r-lg:14px;--r-xl:20px;
+}
+
+html,body{height:100%;overflow:hidden}
+
+body{
+  font-family:'Geist','DM Sans',sans-serif;
+  background:var(--bg-0);
+  color:var(--t0);
+  font-size:14px;
+  line-height:1.6;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--b2);border-radius:99px}
+
+/* ── LAYOUT ── */
+.shell{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{
+  width:224px;flex-shrink:0;
+  background:var(--bg-1);
+  border-right:1px solid var(--b1);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+  transition:width .25s ease;
+}
+.sidebar.collapsed{width:60px}
+
+.sb-logo{
+  display:flex;align-items:center;gap:10px;
+  padding:20px 18px 16px;
+  border-bottom:1px solid var(--b0);
+}
+.logo-mark{
+  width:32px;height:32px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--cyan),#0066ff);
+  border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:13px;color:#fff;
+  letter-spacing:-.5px;
+}
+.logo-text{font-family:'Geist',sans-serif;font-weight:700;font-size:16px;color:var(--t0);white-space:nowrap;overflow:hidden}
+.logo-text span{color:var(--cyan)}
+
+.sb-section{
+  font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--t3);padding:14px 18px 6px;white-space:nowrap;overflow:hidden;
+}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 14px;margin:1px 8px;
+  border-radius:var(--r);cursor:pointer;
+  font-size:13px;color:var(--t1);
+  transition:all .15s;border:none;background:none;width:calc(100% - 16px);
+  text-align:left;font-family:'Geist',sans-serif;white-space:nowrap;overflow:hidden;
+}
+.sb-item:hover{background:var(--b1);color:var(--t0)}
+.sb-item.active{background:var(--cyan-bg);color:var(--cyan);border:1px solid rgba(0,212,255,.15)}
+.sb-icon{width:18px;height:18px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px}
+.sb-label{flex:1;overflow:hidden;text-overflow:ellipsis}
+.sb-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;margin-left:auto;flex-shrink:0}
+.sb-badge.amber{background:var(--amber)}
+.sb-badge.cyan{background:var(--cyan);color:#000}
+
+.sb-user{
+  margin-top:auto;padding:12px;border-top:1px solid var(--b0);
+  display:flex;align-items:center;gap:9px;cursor:pointer;
+}
+.user-av{
+  width:32px;height:32px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;
+}
+.av-admin{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff}
+.av-mentor{background:linear-gradient(135deg,var(--purple),#7c4dff);color:#fff}
+.av-startup{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#fff}
+.user-info{overflow:hidden;flex:1}
+.user-name{font-size:12px;font-weight:600;color:var(--t0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:var(--t2)}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:var(--bg-0)}
+
+/* TOPBAR */
+.topbar{
+  height:56px;flex-shrink:0;
+  border-bottom:1px solid var(--b1);
+  display:flex;align-items:center;padding:0 24px;gap:16px;
+  background:var(--bg-1);
+}
+.topbar-title{font-weight:700;font-size:18px;color:var(--t0);flex:1}
+.topbar-title span{font-weight:300;font-size:13px;color:var(--t2);margin-left:8px}
+
+.ai-bar{
+  display:flex;align-items:center;gap:8px;
+  background:var(--bg-2);border:1px solid var(--b2);
+  border-radius:99px;padding:6px 14px;min-width:280px;
+  transition:all .2s;cursor:text;
+}
+.ai-bar:focus-within{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-bg)}
+.ai-bar input{background:none;border:none;outline:none;color:var(--t0);font-size:13px;font-family:'Geist',sans-serif;flex:1;min-width:0}
+.ai-bar input::placeholder{color:var(--t3)}
+.ai-icon{color:var(--cyan);font-size:14px;flex-shrink:0}
+
+.tb-icon-btn{
+  width:36px;height:36px;border-radius:var(--r);background:var(--bg-2);
+  border:1px solid var(--b1);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .15s;color:var(--t1);font-size:16px;position:relative;
+}
+.tb-icon-btn:hover{background:var(--bg-3);color:var(--t0)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg-1)}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* VIEWS */
+.view{display:none;animation:fadeIn .2s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ROLE SWITCHER (demo) */
+.role-switcher{
+  display:flex;gap:6px;background:var(--bg-2);border:1px solid var(--b1);
+  border-radius:var(--r);padding:4px;
+}
+.role-btn{padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--t2);font-family:'Geist',sans-serif;transition:all .15s}
+.role-btn.active{background:var(--cyan-bg2);color:var(--cyan)}
+
+/* GRID */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+
+/* CARDS */
+.card{background:var(--bg-1);border:1px solid var(--b1);border-radius:var(--r-lg);padding:20px;transition:border-color .15s}
+.card:hover{border-color:var(--b2)}
+.card-sm{padding:14px 16px}
+.card-label{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin-bottom:8px}
+.card-value{font-family:'Geist',sans-serif;font-size:2rem;font-weight:700;line-height:1;color:var(--t0);margin-bottom:4px}
+.card-delta{font-size:12px;display:flex;align-items:center;gap:4px}
+
+/* SECTION */
+.section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.section-title{font-size:15px;font-weight:700;color:var(--t0)}
+.section-sub{font-size:12px;color:var(--t2)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.b-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.b-cyan{background:var(--cyan-bg);color:var(--cyan);border:1px solid rgba(0,212,255,.2)}
+.b-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(255,171,64,.2)}
+.b-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,82,82,.2)}
+.b-purple{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(179,136,255,.2)}
+.b-gray{background:var(--bg-3);color:var(--t2);border:1px solid var(--b1)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--r);font-size:13px;font-weight:600;cursor:pointer;border:none;font-family:'Geist',sans-serif;transition:all .15s;white-space:nowrap}
+.btn-primary{background:var(--cyan);color:#000}
+.btn-primary:hover{background:#33ddff}
+.btn-ghost{background:var(--bg-3);color:var(--t1);border:1px solid var(--b2)}
+.btn-ghost:hover{background:var(--bg-4);color:var(--t0)}
+.btn-danger{background:var(--red-bg);color:var(--red);border:1px solid rgba(255,82,82,.2)}
+.btn-success{background:var(--green-bg);color:var(--green);border:1px solid rgba(0,232,122,.2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-xs{padding:3px 8px;font-size:11px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* TABLE */
+.tw{background:var(--bg-1);border:1px solid var(--b1);border-radius:var(--r-lg);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t2);text-align:left;padding:10px 16px;background:var(--bg-2);border-bottom:1px solid var(--b1)}
+td{padding:12px 16px;font-size:13px;color:var(--t1);border-bottom:1px solid var(--b0)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02);color:var(--t0)}
+.td-main{color:var(--t0);font-weight:500}
+.td-actions{display:flex;gap:4px}
+
+/* PROGRESS BAR */
+.prog-track{height:4px;background:var(--bg-4);border-radius:99px;overflow:hidden}
+.prog-fill{height:100%;border-radius:99px;transition:width .5s ease}
+.prog-cyan{background:linear-gradient(90deg,var(--cyan),#0066ff)}
+.prog-green{background:linear-gradient(90deg,var(--green),#00b894)}
+.prog-amber{background:linear-gradient(90deg,var(--amber),#ff6b35)}
+
+/* CHECKLIST */
+.check-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);margin-bottom:4px;transition:background .12s}
+.check-item:hover{background:var(--bg-2)}
+.check-icon{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;font-weight:700}
+.ci-done{background:var(--green-bg);color:var(--green);border:1.5px solid rgba(0,232,122,.3)}
+.ci-miss{background:var(--red-bg);color:var(--red);border:1.5px solid rgba(255,82,82,.3)}
+.ci-pend{background:var(--amber-bg);color:var(--amber);border:1.5px solid rgba(255,171,64,.3)}
+.check-label{flex:1;font-size:13px;color:var(--t0)}
+.check-sub{font-size:11px;color:var(--t2)}
+
+/* UPLOAD ZONE */
+.upload-zone{
+  border:1.5px dashed var(--b2);border-radius:var(--r-xl);
+  padding:40px 24px;text-align:center;cursor:pointer;
+  background:var(--bg-2);transition:all .2s;position:relative;
+}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--cyan);background:var(--cyan-bg)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.uz-icon{font-size:2.2rem;margin-bottom:10px;display:block}
+.uz-title{font-size:15px;font-weight:700;margin-bottom:5px;color:var(--t0)}
+.uz-sub{font-size:12px;color:var(--t2)}
+
+/* CONFLICT CARD */
+.conflict-card{background:var(--red-bg);border:1px solid rgba(255,82,82,.2);border-radius:var(--r-lg);padding:16px;margin-bottom:10px}
+.conflict-card.amber{background:var(--amber-bg);border-color:rgba(255,171,64,.2)}
+.cf-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cf-body{font-size:12px;color:var(--t1);line-height:1.6}
+.cf-values{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cf-val{background:var(--bg-2);border:1px solid var(--b1);border-radius:var(--r);padding:8px;font-size:12px}
+.cf-val-label{font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.cf-val-text{color:var(--t0);font-weight:500}
+
+/* AI CHAT */
+.chat-container{display:flex;flex-direction:column;height:100%;min-height:400px}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:85%}
+.msg.user{flex-direction:row-reverse;margin-left:auto}
+.msg-av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin-top:2px}
+.msg-av.ai{background:linear-gradient(135deg,var(--cyan),#0066ff);color:#fff}
+.msg-av.user{background:var(--bg-4);color:var(--t1)}
+.msg-bubble{padding:10px 14px;border-radius:12px;font-size:13px;line-height:1.6}
+.msg.ai .msg-bubble{background:var(--bg-2);border:1px solid var(--b1);color:var(--t0);border-radius:4px 12px 12px 12px}
+.msg.user .msg-bubble{background:var(--cyan);color:#000;border-radius:12px 4px 12px 12px}
+.msg-result{margin-top:8px;background:var(--bg-3);border:1px solid var(--b2);border-radius:var(--r);padding:10px 12px;font-size:12px;color:var(--t0)}
+.typing-dots{display:flex;gap:4px;padding:4px 0}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--t2);animation:bounce .9s infinite}
+.typing-dots span:nth-child(2){animation-delay:.15s}
+.typing-dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+.chat-input-row{padding:12px 16px;border-top:1px solid var(--b1);display:flex;gap:8px}
+.chat-inp{flex:1;background:var(--bg-2);border:1px solid var(--b2);border-radius:var(--r);padding:9px 12px;color:var(--t0);font-size:13px;font-family:'Geist',sans-serif;outline:none;transition:border-color .15s}
+.chat-inp:focus{border-color:var(--cyan)}
+.chat-send{width:38px;height:38px;background:var(--cyan);border:none;border-radius:var(--r);cursor:pointer;color:#000;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.chat-send:hover{background:#33ddff}
+.chat-send:disabled{opacity:.4;cursor:not-allowed}
+
+/* FORM */
+.form-row{margin-bottom:14px}
+.form-label{font-size:12px;font-weight:600;color:var(--t2);margin-bottom:5px;display:block;letter-spacing:.02em}
+.form-input,.form-select,.form-textarea{width:100%;background:var(--bg-2);border:1px solid var(--b2);border-radius:var(--r);padding:9px 12px;color:var(--t0);font-size:13px;font-family:'Geist',sans-serif;outline:none;transition:border-color .2s}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--cyan);box-shadow:0 0 0 3px var(--cyan-bg)}
+.form-textarea{resize:vertical;min-height:80px;line-height:1.5}
+.form-select{cursor:pointer}
+.form-select option{background:var(--bg-3)}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+
+/* STAT CARDS */
+.stat-icon{width:40px;height:40px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px}
+.si-cyan{background:var(--cyan-bg);color:var(--cyan)}
+.si-green{background:var(--green-bg);color:var(--green)}
+.si-amber{background:var(--amber-bg);color:var(--amber)}
+.si-red{background:var(--red-bg);color:var(--red)}
+.si-purple{background:var(--purple-bg);color:var(--purple)}
+
+/* DOC ITEM */
+.doc-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);background:var(--bg-2);border:1px solid var(--b1);margin-bottom:6px;transition:border-color .15s;cursor:pointer}
+.doc-item:hover{border-color:var(--b2)}
+.doc-file-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.di-pdf{background:#ff525220;color:#ff5252}
+.di-docx{background:#00d4ff20;color:var(--cyan)}
+.di-xlsx{background:#00e87a20;color:var(--green)}
+.di-img{background:#b388ff20;color:var(--purple)}
+.doc-meta{flex:1;min-width:0}
+.doc-name{font-size:13px;font-weight:500;color:var(--t0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-uid{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--t3)}
+.doc-actions{display:flex;gap:4px}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:7px;top:0;bottom:0;width:1px;background:var(--b2)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{position:absolute;left:-16px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--cyan);border:2px solid var(--bg-1)}
+.tl-dot.done{background:var(--green)}
+.tl-dot.warn{background:var(--amber)}
+.tl-dot.err{background:var(--red)}
+.tl-content{font-size:12px;color:var(--t1);line-height:1.5}
+.tl-time{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* NOTIFICATION PANEL */
+.notif-panel{position:absolute;right:16px;top:60px;width:340px;background:var(--bg-2);border:1px solid var(--b2);border-radius:var(--r-lg);z-index:500;box-shadow:0 20px 60px rgba(0,0,0,.5);display:none}
+.notif-panel.open{display:block}
+.notif-hd{padding:14px 16px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.notif-item{padding:12px 16px;border-bottom:1px solid var(--b0);display:flex;gap:10px;cursor:pointer;transition:background .12s}
+.notif-item:hover{background:var(--bg-3)}
+.notif-item.unread{background:rgba(0,212,255,.04)}
+.ni-icon{width:32px;height:32px;border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ni-body{flex:1}
+.ni-title{font-size:12px;font-weight:600;color:var(--t0);margin-bottom:2px}
+.ni-msg{font-size:11px;color:var(--t2);line-height:1.4}
+.ni-time{font-size:10px;color:var(--t3);margin-top:3px}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg-2);border:1px solid var(--b2);border-radius:var(--r-xl);padding:0;width:100%;max-width:540px;max-height:85vh;overflow-y:auto;box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.modal-hd{padding:20px 24px;border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between}
+.modal-hd h3{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--t2);font-size:20px;line-height:1;padding:2px 6px;border-radius:4px;transition:color .12s}
+.modal-close:hover{color:var(--t0);background:var(--bg-3)}
+.modal-body{padding:24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--b1);display:flex;gap:8px;justify-content:flex-end}
+
+/* APPROVAL CARD */
+.approval-card{background:var(--bg-2);border:1px solid var(--b1);border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:8px;transition:border-color .15s}
+.approval-card:hover{border-color:var(--b2)}
+.ac-info{flex:1}
+.ac-name{font-size:14px;font-weight:600;color:var(--t0)}
+.ac-meta{font-size:12px;color:var(--t2);margin-top:2px}
+.ac-actions{display:flex;gap:6px}
+
+/* CHART BAR */
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px;padding:0 4px}
+.bar{flex:1;border-radius:4px 4px 0 0;transition:height .5s ease;position:relative;cursor:pointer}
+.bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:600;color:var(--t0);white-space:nowrap}
+.bar-labels{display:flex;gap:8px;margin-top:6px;padding:0 4px}
+.bar-label{flex:1;text-align:center;font-size:10px;color:var(--t3)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;background:var(--bg-2);border:1px solid var(--b1);border-radius:var(--r);padding:3px;margin-bottom:20px}
+.tab{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--t2);border:none;background:none;font-family:'Geist',sans-serif;transition:all .15s}
+.tab:hover{color:var(--t0)}
+.tab.active{background:var(--bg-4);color:var(--t0)}
+
+/* EXTRACTED DATA */
+.extracted-field{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b0)}
+.extracted-field:last-child{border-bottom:none}
+.ef-key{font-size:12px;color:var(--t2);width:140px;flex-shrink:0}
+.ef-val{flex:1;font-size:13px;font-weight:500;color:var(--t0);font-family:'IBM Plex Mono',monospace}
+.ef-conf{font-size:10px;padding:2px 6px;border-radius:99px;background:var(--green-bg);color:var(--green)}
+.ef-conf.low{background:var(--red-bg);color:var(--red)}
+
+/* MINI TOGGLE */
+.toggle{width:32px;height:18px;border-radius:99px;background:var(--bg-4);border:1px solid var(--b2);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--cyan)}
+.toggle::after{content:'';position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}
+.toggle.on::after{left:16px}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg-2);border:1px solid var(--b2);color:var(--t0);padding:12px 18px;border-radius:12px;font-size:13px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .25s;max-width:320px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.toast.show{transform:none;opacity:1}
+.toast.success{border-color:rgba(0,232,122,.3);background:linear-gradient(135deg,rgba(0,232,122,.1),var(--bg-2))}
+.toast.error{border-color:rgba(255,82,82,.3)}
+
+/* ACTIVITY FEED */
+.activity-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--b0)}
+.activity-item:last-child{border-bottom:none}
+.ai-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.ai-text{font-size:12px;color:var(--t1);flex:1;line-height:1.5}
+.ai-time{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* RESPONSIVE HELPERS */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mb-4{margin-bottom:4px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}.mb-20{margin-bottom:20px}.mb-24{margin-bottom:24px}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}
+.text-sm{font-size:13px}.text-xs{font-size:11px}.text-xxs{font-size:10px}
+.text-muted{color:var(--t2)}.text-faint{color:var(--t3)}
+.font-mono{font-family:'IBM Plex Mono',monospace}
+.font-bold{font-weight:700}.font-medium{font-weight:500}
+.w-full{width:100%}
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-logo">
+      <div class="logo-mark">Ez</div>
+      <div class="logo-text">Ez<span>Doc</span></div>
+    </div>
+
+    <div class="sb-section">Workspace</div>
+    <button class="sb-item active" id="sb-dashboard" onclick="showView('dashboard')">
+      <span class="sb-icon">⊞</span><span class="sb-label">Dashboard</span>
+    </button>
+    <button class="sb-item" id="sb-documents" onclick="showView('documents')">
+      <span class="sb-icon">◫</span><span class="sb-label">Documents</span><span class="sb-badge cyan" id="doc-count">0</span>
+    </button>
+    <button class="sb-item" id="sb-checklist" onclick="showView('checklist')">
+      <span class="sb-icon">✓</span><span class="sb-label">Checklist</span><span class="sb-badge amber" id="missing-count">3</span>
+    </button>
+    <button class="sb-item" id="sb-conflicts" onclick="showView('conflicts')">
+      <span class="sb-icon">⚡</span><span class="sb-label">Conflicts</span><span class="sb-badge" id="conflict-count">2</span>
+    </button>
+    <button class="sb-item" id="sb-ai" onclick="showView('ai')">
+      <span class="sb-icon">◈</span><span class="sb-label">AI Assistant</span>
+    </button>
+
+    <div class="sb-section">Automation</div>
+    <button class="sb-item" id="sb-templates" onclick="showView('templates')">
+      <span class="sb-icon">⊟</span><span class="sb-label">Templates</span>
+    </button>
+    <button class="sb-item" id="sb-reports" onclick="showView('reports')">
+      <span class="sb-icon">≡</span><span class="sb-label">Reports</span>
+    </button>
+
+    <div class="sb-section" id="admin-section">Admin</div>
+    <button class="sb-item" id="sb-users" onclick="showView('users')">
+      <span class="sb-icon">⊕</span><span class="sb-label">User Approvals</span><span class="sb-badge" id="pending-count">3</span>
+    </button>
+    <button class="sb-item" id="sb-analytics" onclick="showView('analytics')">
+      <span class="sb-icon">◉</span><span class="sb-label">Analytics</span>
+    </button>
+
+    <div class="sb-user" id="sidebar-user">
+      <div class="user-av av-admin" id="user-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Rajesh Kumar</div>
+        <div class="user-role" id="user-role">Administrator</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard <span id="page-sub">Welcome back</span></div>
+
+      <!-- AI SEARCH -->
+      <div class="ai-bar">
+        <span class="ai-icon">◈</span>
+        <input type="text" placeholder='Ask AI: "Total revenue Q1" or "Show late payment flags"' id="global-ai-input" onkeydown="if(event.key==='Enter')globalAiSearch()">
+      </div>
+
+      <!-- ROLE SWITCHER (DEMO) -->
+      <div class="role-switcher">
+        <button class="role-btn active" onclick="switchRole('admin',this)">Admin</button>
+        <button class="role-btn" onclick="switchRole('mentor',this)">Mentor</button>
+        <button class="role-btn" onclick="switchRole('startup',this)">Startup</button>
+      </div>
+
+      <div class="tb-icon-btn" onclick="toggleNotifications()">
+        🔔<div class="notif-dot" id="notif-dot"></div>
+      </div>
+
+      <!-- NOTIFICATION PANEL -->
+      <div class="notif-panel" id="notif-panel">
+        <div class="notif-hd">
+          <span style="font-size:13px;font-weight:700">Notifications</span>
+          <button class="btn btn-xs btn-ghost" onclick="markAllRead()">Mark all read</button>
+        </div>
+        <div id="notif-list"></div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── DASHBOARD ── -->
+      <div id="view-dashboard" class="view active">
+        <div class="grid-4">
+          <div class="card">
+            <div class="stat-icon si-cyan">📄</div>
+            <div class="card-label">Total Documents</div>
+            <div class="card-value" id="stat-docs">0</div>
+            <div class="card-delta" style="color:var(--green)">↑ <span id="stat-docs-delta">12</span> this month</div>
+          </div>
+          <div class="card">
+            <div class="stat-icon si-green">🚀</div>
+            <div class="card-label">Active Startups</div>
+            <div class="card-value" id="stat-startups">8</div>
+            <div class="card-delta text-muted">3 sectors</div>
+          </div>
+          <div class="card">
+            <div class="stat-icon si-amber">⚡</div>
+            <div class="card-label">Open Conflicts</div>
+            <div class="card-value" id="stat-conflicts" style="color:var(--amber)">2</div>
+            <div class="card-delta" style="color:var(--amber)">Needs attention</div>
+          </div>
+          <div class="card">
+            <div class="stat-icon si-red">⏳</div>
+            <div class="card-label">Pending Approvals</div>
+            <div class="card-value" id="stat-pending" style="color:var(--red)">3</div>
+            <div class="card-delta text-muted">users waiting</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-20">
+          <!-- RECENT ACTIVITY -->
+          <div class="card">
+            <div class="section-hd mb-16">
+              <div class="section-title">Recent Activity</div>
+              <span class="badge b-cyan">Live</span>
+            </div>
+            <div id="activity-feed"></div>
+          </div>
+
+          <!-- DOCUMENT COMPLETENESS -->
+          <div class="card">
+            <div class="section-hd mb-16">
+              <div class="section-title">Startup Completeness</div>
+              <span class="text-sm text-muted">Document submission</span>
+            </div>
+            <div id="completeness-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-hd mb-16">
+            <div class="section-title">Document Pipeline</div>
+            <div class="flex gap-8">
+              <span class="badge b-green">■ Verified</span>
+              <span class="badge b-cyan">■ Processing</span>
+              <span class="badge b-amber">■ Pending</span>
+              <span class="badge b-red">■ Rejected</span>
+            </div>
+          </div>
+          <div class="bar-chart" id="pipeline-chart"></div>
+          <div class="bar-labels" id="pipeline-labels"></div>
+        </div>
+      </div>
+
+      <!-- ── DOCUMENTS ── -->
+      <div id="view-documents" class="view">
+        <div class="flex items-center justify-between mb-20">
+          <div></div>
+          <div class="flex gap-8">
+            <input class="form-input" style="width:200px" placeholder="Search documents…" oninput="filterDocuments(this.value)" id="doc-search">
+            <select class="form-select" style="width:130px" onchange="filterDocStatus(this.value)">
+              <option value="">All status</option>
+              <option>pending</option><option>processing</option><option>verified</option><option>rejected</option>
+            </select>
+            <button class="btn btn-primary" onclick="openUploadModal()">+ Upload Document</button>
+          </div>
+        </div>
+
+        <div class="tw mb-20">
+          <table>
+            <thead>
+              <tr><th>Document</th><th>UID</th><th>Type</th><th>Startup</th><th>Status</th><th>AI Extracted</th><th>Uploaded</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="docs-table"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── CHECKLIST ── -->
+      <div id="view-checklist" class="view">
+        <div class="grid-2 mb-20">
+          <div>
+            <div class="card mb-16">
+              <div class="section-hd mb-16">
+                <div>
+                  <div class="section-title">Requirement Checklist</div>
+                  <div class="text-sm text-muted mt-8" id="checklist-startup">TechVenture Labs — Folder: EVD-2024-001</div>
+                </div>
+                <div id="folder-status-badge"></div>
+              </div>
+              <div id="checklist-items"></div>
+            </div>
+          </div>
+          <div>
+            <div class="card mb-16">
+              <div class="section-hd mb-12"><div class="section-title">Folder Progress</div></div>
+              <div style="text-align:center;padding:12px 0">
+                <div style="font-size:2.5rem;font-weight:800;color:var(--cyan)" id="folder-pct">0%</div>
+                <div class="text-sm text-muted">completion rate</div>
+              </div>
+              <div class="prog-track mt-12">
+                <div class="prog-fill prog-cyan" id="folder-prog" style="width:0%"></div>
+              </div>
+              <div class="flex justify-between mt-8">
+                <span class="text-xs text-muted"><span id="done-count">0</span> submitted</span>
+                <span class="text-xs text-muted"><span id="total-req">0</span> required</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="section-hd mb-12"><div class="section-title">Missing Documents Alert</div></div>
+              <div id="missing-alerts"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONFLICTS ── -->
+      <div id="view-conflicts" class="view">
+        <div class="tabs">
+          <button class="tab active" onclick="switchConflictTab('open',this)">Open (2)</button>
+          <button class="tab" onclick="switchConflictTab('resolved',this)">Resolved (1)</button>
+          <button class="tab" onclick="switchConflictTab('redflags',this)">Red Flags (3)</button>
+        </div>
+        <div id="conflict-content"></div>
+      </div>
+
+      <!-- ── AI ASSISTANT ── -->
+      <div id="view-ai" class="view">
+        <div class="grid-2" style="height:calc(100vh - 180px)">
+          <div class="card" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
+            <div style="padding:16px 20px;border-bottom:1px solid var(--b1)">
+              <div class="section-title">◈ AI Assistant</div>
+              <div class="text-xs text-muted mt-4">Powered by Hugging Face · Mistral · BERT</div>
+            </div>
+            <div class="chat-msgs" id="chat-messages"></div>
+            <div class="chat-input-row">
+              <input class="chat-inp" id="chat-input" placeholder='Ask: "Show startups missing PAN card"…' onkeydown="if(event.key==='Enter')sendChat()">
+              <button class="chat-send" id="chat-send-btn" onclick="sendChat()">↑</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="card">
+              <div class="section-hd mb-12"><div class="section-title">Quick Queries</div></div>
+              <div style="display:flex;flex-direction:column;gap:6px" id="quick-queries"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="section-hd mb-12"><div class="section-title">AI Insights</div></div>
+              <div id="ai-insights"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── TEMPLATES ── -->
+      <div id="view-templates" class="view">
+        <div class="flex justify-between mb-20">
+          <div></div>
+          <button class="btn btn-primary" onclick="openUploadModal('template')">+ Upload Template</button>
+        </div>
+        <div class="grid-3 mb-20" id="template-cards"></div>
+        <div class="card">
+          <div class="section-hd mb-16"><div class="section-title">Generated Documents</div></div>
+          <div id="generated-docs"></div>
+        </div>
+      </div>
+
+      <!-- ── REPORTS ── -->
+      <div id="view-reports" class="view">
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <div class="section-hd mb-16"><div class="section-title">Generate Report</div></div>
+            <div class="form-row">
+              <label class="form-label">Report Type</label>
+              <select class="form-select" id="report-type">
+                <option>Monthly Summary</option>
+                <option>Quarterly Analysis</option>
+                <option>Startup Compliance</option>
+                <option>Custom Range</option>
+              </select>
+            </div>
+            <div class="form-row-2">
+              <div class="form-row" style="margin:0"><label class="form-label">From</label><input type="date" class="form-input"></div>
+              <div class="form-row" style="margin:0"><label class="form-label">To</label><input type="date" class="form-input"></div>
+            </div>
+            <div class="form-row">
+              <label class="form-label">Startup</label>
+              <select class="form-select"><option value="">All Startups</option><option>TechVenture Labs</option><option>AgriSolutions</option></select>
+            </div>
+            <div class="flex gap-8 mt-16">
+              <button class="btn btn-primary" onclick="generateReport()">◎ Generate & Send</button>
+              <button class="btn btn-ghost" onclick="previewReport()">Preview</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="section-hd mb-16"><div class="section-title">Scheduled Reports</div></div>
+            <div id="scheduled-reports"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-hd mb-16"><div class="section-title">Report Archive</div></div>
+          <div id="report-archive"></div>
+        </div>
+      </div>
+
+      <!-- ── USER APPROVALS ── -->
+      <div id="view-users" class="view">
+        <div class="tabs">
+          <button class="tab active" onclick="switchUserTab('pending',this)">Pending (3)</button>
+          <button class="tab" onclick="switchUserTab('active',this)">Active (12)</button>
+          <button class="tab" onclick="switchUserTab('inactive',this)">Inactive (2)</button>
+        </div>
+        <div id="user-content"></div>
+      </div>
+
+      <!-- ── ANALYTICS ── -->
+      <div id="view-analytics" class="view">
+        <div class="grid-4 mb-20">
+          <div class="card"><div class="stat-icon si-cyan">📈</div><div class="card-label">Total Upload Volume</div><div class="card-value">247</div><div class="card-delta" style="color:var(--green)">↑ 18% vs last month</div></div>
+          <div class="card"><div class="stat-icon si-green">✅</div><div class="card-label">Verification Rate</div><div class="card-value">94%</div><div class="card-delta" style="color:var(--green)">↑ 6% improvement</div></div>
+          <div class="card"><div class="stat-icon si-amber">⏱</div><div class="card-label">Avg Processing Time</div><div class="card-value">2.3s</div><div class="card-delta text-muted">AI extraction speed</div></div>
+          <div class="card"><div class="stat-icon si-purple">◈</div><div class="card-label">AI Queries</div><div class="card-value">1,204</div><div class="card-delta text-muted">this month</div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="section-hd mb-16"><div class="section-title">Monthly Upload Trend</div></div>
+            <div class="bar-chart" id="analytics-chart"></div>
+            <div class="bar-labels" id="analytics-labels"></div>
+          </div>
+          <div class="card">
+            <div class="section-hd mb-16"><div class="section-title">Document Type Distribution</div></div>
+            <div id="type-distribution"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- UPLOAD MODAL -->
+<div class="modal-bg" id="upload-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="modal-title">Upload Document</h3>
+      <button class="modal-close" onclick="closeModal('upload-modal')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="upload-zone mb-16" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)" onclick="document.getElementById('file-input').click()">
+        <input type="file" id="file-input" multiple accept=".pdf,.docx,.xlsx,.png,.jpg" onchange="handleFileSelect(this)" style="display:none">
+        <span class="uz-icon">☁</span>
+        <div class="uz-title">Drop files here or click to browse</div>
+        <div class="uz-sub">PDF, DOCX, XLSX, Images · Max 50MB</div>
+      </div>
+      <div id="file-preview"></div>
+      <div class="form-row">
+        <label class="form-label">Requirement Category</label>
+        <select class="form-select" id="req-category">
+          <option>Financial Documents</option><option>Legal Documents</option>
+          <option>Compliance Documents</option><option>Business Plan</option>
+          <option>Tax Documents</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Startup</label>
+        <select class="form-select" id="doc-startup">
+          <option>TechVenture Labs</option><option>AgriSolutions Pvt Ltd</option>
+          <option>HealthStart Inc</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Notes (optional)</label>
+        <textarea class="form-textarea" placeholder="Add any notes about this document…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('upload-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="uploadDocument()">Upload & Process with AI</button>
+    </div>
+  </div>
+</div>
+
+<!-- DOCUMENT VIEW MODAL -->
+<div class="modal-bg" id="doc-modal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-hd">
+      <h3 id="doc-modal-title">Document Details</h3>
+      <button class="modal-close" onclick="closeModal('doc-modal')">×</button>
+    </div>
+    <div class="modal-body" id="doc-modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('doc-modal')">Close</button>
+      <button class="btn btn-success btn-sm" onclick="verifyDoc()">✓ Verify</button>
+      <button class="btn btn-primary btn-sm">⬇ Download</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ───────────────────────────────────────────
+// STATE
+// ───────────────────────────────────────────
+const S = {
+  role: 'admin',
+  docs: [],
+  notifications: [
+    { id:1, type:'red', icon:'🚨', title:'Red Flag Detected', msg:'Late Payment clause found in TechVenture Labs MoU', time:'2 min ago', read:false },
+    { id:2, type:'warn', icon:'⚡', title:'Conflict Found', msg:'Revenue mismatch across 2 documents for AgriSolutions', time:'15 min ago', read:false },
+    { id:3, type:'info', icon:'✅', title:'Document Verified', msg:'PAN Card — HealthStart Inc verified successfully', time:'1 hr ago', read:true },
+    { id:4, type:'info', icon:'📄', title:'New Upload', msg:'Balance Sheet Q3 uploaded by TechVenture Labs', time:'2 hr ago', read:true },
+  ],
+  chatHistory: [],
+  sessionDocs: 0,
+  pendingApprovals: [
+    { id:1, name:'Priya Sharma', email:'priya@aistart.in', role:'startup', company:'AI Startup Co', applied:'2 days ago' },
+    { id:2, name:'Vikram Menon', email:'vikram@agtech.com', role:'mentor', company:'AgTech Advisor', applied:'3 days ago' },
+    { id:3, name:'Sneha Patel', email:'sneha@healthco.in', role:'startup', company:'HealthCo', applied:'4 days ago' },
+  ],
+};
+
+const DOCS_SEED = [
+  { id:1, uid:'EZD-2024-00041', name:'Balance Sheet Q3 2024.pdf', type:'pdf', startup:'TechVenture Labs', req:'Financial Documents', status:'verified', extracted:true, date:'Today, 10:23 AM', size:'2.4 MB', content:{ 'Company Name':'TechVenture Labs Pvt Ltd', 'Period':'Q3 2024 (Jul–Sep)', 'Total Revenue':'₹48,50,000', 'Net Profit':'₹12,30,000', 'Total Assets':'₹2,10,00,000', 'Auditor':'Deloitte India' } },
+  { id:2, uid:'EZD-2024-00040', name:'MoU Partner Agreement.docx', type:'docx', startup:'AgriSolutions', req:'Legal Documents', status:'processing', extracted:false, date:'Today, 09:15 AM', size:'890 KB', content:{} },
+  { id:3, uid:'EZD-2024-00039', name:'GST Certificate 2024.pdf', type:'pdf', startup:'HealthStart Inc', req:'Tax Documents', status:'verified', extracted:true, date:'Yesterday', size:'1.1 MB', content:{ 'GSTIN':'27AABCA1234Z1Z5', 'Business Name':'HealthStart Inc', 'Registration Date':'15 Mar 2022', 'State':'Maharashtra' } },
+  { id:4, uid:'EZD-2024-00038', name:'Pitch Deck v3.pdf', type:'pdf', startup:'TechVenture Labs', req:'Business Plan', status:'pending', extracted:false, date:'2 days ago', size:'5.6 MB', content:{} },
+  { id:5, uid:'EZD-2024-00037', name:'Founder PAN Card.jpg', type:'img', startup:'HealthStart Inc', req:'Legal Documents', status:'verified', extracted:true, date:'3 days ago', size:'340 KB', content:{ 'PAN Number':'ABCDE1234F', 'Name':'Anita Desai', 'DOB':'14 Aug 1988', 'Issued':'Income Tax Dept' } },
+  { id:6, uid:'EZD-2024-00036', name:'Revenue Forecast FY25.xlsx', type:'xlsx', startup:'AgriSolutions', req:'Financial Documents', status:'rejected', extracted:true, date:'4 days ago', size:'1.8 MB', content:{ 'Total Forecast':'₹1,20,00,000', 'Growth Rate':'24%', 'Currency':'INR' } },
+];
+S.docs = [...DOCS_SEED];
+
+const CHECKLIST = [
+  { name:'Certificate of Incorporation', category:'Legal', done:true, docUid:'EZD-2024-00030' },
+  { name:'PAN Card (Company)', category:'Legal', done:true, docUid:'EZD-2024-00031' },
+  { name:'GST Registration Certificate', category:'Tax', done:true, docUid:'EZD-2024-00039' },
+  { name:'Balance Sheet (Latest)', category:'Financial', done:true, docUid:'EZD-2024-00041' },
+  { name:'Pitch Deck / Business Plan', category:'Business', done:true, docUid:'EZD-2024-00038' },
+  { name:'Audited Financial Statements', category:'Financial', done:false, docUid:null },
+  { name:'Bank Statement (6 months)', category:'Financial', done:false, docUid:null },
+  { name:'MoU / Partnership Agreement', category:'Legal', done:false, docUid:null },
+];
+
+// ───────────────────────────────────────────
+// NAVIGATION
+// ───────────────────────────────────────────
+const PAGE_TITLES = {
+  dashboard:'Dashboard', documents:'Documents', checklist:'Requirement Checklist',
+  conflicts:'Conflicts & Red Flags', ai:'AI Assistant', templates:'Automation Templates',
+  reports:'Reports & Archives', users:'User Approvals', analytics:'Analytics',
+};
+
+function showView(page) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+  const v = document.getElementById('view-' + page);
+  if (v) v.classList.add('active');
+  const sb = document.getElementById('sb-' + page);
+  if (sb) sb.classList.add('active');
+  document.getElementById('page-title').innerHTML = `${PAGE_TITLES[page]||page} <span id="page-sub">${getRoleSub()}</span>`;
+
+  if (page==='dashboard') renderDashboard();
+  if (page==='documents') renderDocuments();
+  if (page==='checklist') renderChecklist();
+  if (page==='conflicts') renderConflicts('open');
+  if (page==='ai') initAI();
+  if (page==='templates') renderTemplates();
+  if (page==='reports') renderReports();
+  if (page==='users') renderUsers('pending');
+  if (page==='analytics') renderAnalytics();
+}
+
+function getRoleSub() {
+  const map = { admin:'Administrator Panel', mentor:'Mentor View', startup:'Startup Portal' };
+  return map[S.role] || '';
+}
+
+// ───────────────────────────────────────────
+// ROLE SWITCHER
+// ───────────────────────────────────────────
+function switchRole(role, btn) {
+  S.role = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const userData = {
+    admin:  { name:'Rajesh Kumar', role:'Administrator', avClass:'av-admin', init:'R' },
+    mentor: { name:'Dr. Meera Iyer', role:'Senior Mentor', avClass:'av-mentor', init:'M' },
+    startup:{ name:'Arun Patel', role:'TechVenture Labs', avClass:'av-startup', init:'A' },
+  };
+  const u = userData[role];
+  document.getElementById('user-name').textContent = u.name;
+  document.getElementById('user-role').textContent = u.role;
+  const av = document.getElementById('user-avatar');
+  av.className = 'user-av ' + u.avClass;
+  av.textContent = u.init;
+
+  // show/hide admin items
+  const adminOnly = ['sb-users','sb-analytics','admin-section'];
+  adminOnly.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (role==='admin') ? '' : 'none';
+  });
+
+  // startup hides some items
+  document.getElementById('sb-users').style.display = (role !== 'admin') ? 'none' : '';
+
+  showView('dashboard');
+  toast(`Switched to ${u.role} view`, 'success');
+}
+
+// ───────────────────────────────────────────
+// DASHBOARD
+// ───────────────────────────────────────────
+function renderDashboard() {
+  document.getElementById('stat-docs').textContent = S.docs.length;
+  document.getElementById('stat-conflicts').textContent = '2';
+  document.getElementById('stat-pending').textContent = S.pendingApprovals.length;
+
+  // Activity feed
+  const activities = [
+    { dot:'var(--red)', text:'<b>Red Flag</b> detected in MoU — TechVenture Labs', time:'2 min ago' },
+    { dot:'var(--cyan)', text:'AI extracted data from Balance Sheet Q3', time:'10 min ago' },
+    { dot:'var(--green)', text:'GST Certificate <b>verified</b> — HealthStart Inc', time:'45 min ago' },
+    { dot:'var(--amber)', text:'Revenue <b>conflict</b> flagged — AgriSolutions', time:'1 hr ago' },
+    { dot:'var(--purple)', text:'Priya Sharma registered as Startup', time:'2 hr ago' },
+    { dot:'var(--green)', text:'Monthly report sent to 8 startups', time:'Yesterday' },
+  ];
+  document.getElementById('activity-feed').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="ai-dot" style="background:${a.dot}"></div>
+      <div><div class="ai-text">${a.text}</div><div class="ai-time">${a.time}</div></div>
+    </div>`).join('');
+
+  // Completeness
+  const startups = [
+    { name:'TechVenture Labs', pct:75, color:'var(--cyan)' },
+    { name:'AgriSolutions Pvt Ltd', pct:60, color:'var(--amber)' },
+    { name:'HealthStart Inc', pct:88, color:'var(--green)' },
+    { name:'GreenTech Co', pct:40, color:'var(--red)' },
+  ];
+  document.getElementById('completeness-list').innerHTML = startups.map(s => `
+    <div style="margin-bottom:14px">
+      <div class="flex justify-between mb-4">
+        <span class="text-sm" style="font-weight:500">${s.name}</span>
+        <span class="text-xs" style="color:${s.color};font-weight:700">${s.pct}%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${s.pct}%;background:${s.color}"></div></div>
+    </div>`).join('');
+
+  // Bar chart
+  const months = ['Aug','Sep','Oct','Nov','Dec','Jan'];
+  const vals = [18,25,31,22,40,38];
+  const max = Math.max(...vals);
+  document.getElementById('pipeline-chart').innerHTML = vals.map((v,i) => `
+    <div class="bar prog-cyan" style="height:${(v/max)*90}px" data-val="${v} docs"></div>`).join('');
+  document.getElementById('pipeline-labels').innerHTML = months.map(m => `<div class="bar-label">${m}</div>`).join('');
+}
+
+// ───────────────────────────────────────────
+// DOCUMENTS
+// ───────────────────────────────────────────
+function renderDocuments(filter='', statusFilter='') {
+  const statusClass = { verified:'b-green', processing:'b-cyan', pending:'b-amber', rejected:'b-red' };
+  const typeIcon = { pdf:'di-pdf', docx:'di-docx', xlsx:'di-xlsx', img:'di-img' };
+  const typeEmoji = { pdf:'📄', docx:'📝', xlsx:'📊', img:'🖼' };
+
+  let docs = S.docs;
+  if (filter) docs = docs.filter(d => d.name.toLowerCase().includes(filter) || d.startup.toLowerCase().includes(filter));
+  if (statusFilter) docs = docs.filter(d => d.status === statusFilter);
+
+  document.getElementById('doc-count').textContent = S.docs.length;
+
+  document.getElementById('docs-table').innerHTML = docs.length ? docs.map(d => `
+    <tr>
+      <td><div class="flex items-center gap-8">
+        <div class="doc-file-icon ${typeIcon[d.type]||'di-pdf'}">${typeEmoji[d.type]||'📄'}</div>
+        <div><div class="td-main">${d.name}</div><div class="text-xxs font-mono text-faint">${d.req}</div></div>
+      </div></td>
+      <td><span class="font-mono text-xs" style="color:var(--t2)">${d.uid}</span></td>
+      <td><span class="badge b-gray">${d.type.toUpperCase()}</span></td>
+      <td class="text-sm">${d.startup}</td>
+      <td><span class="badge ${statusClass[d.status]||'b-gray'}">${d.status}</span></td>
+      <td>${d.extracted ? '<span class="badge b-green">✓ Done</span>' : '<span class="badge b-gray">Pending</span>'}</td>
+      <td class="text-xs text-muted">${d.date}</td>
+      <td><div class="td-actions">
+        <button class="btn btn-xs btn-ghost" onclick="viewDoc(${d.id})">View</button>
+        ${d.status!=='verified' ? `<button class="btn btn-xs btn-success" onclick="quickVerify(${d.id})">Verify</button>` : ''}
+        <button class="btn btn-xs btn-danger" onclick="deleteDoc(${d.id})">Del</button>
+      </div></td>
+    </tr>`).join('') :
+    `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--t3)">No documents found</td></tr>`;
+}
+
+function filterDocuments(q) { renderDocuments(q.toLowerCase()); }
+function filterDocStatus(s) { renderDocuments('', s); }
+
+function viewDoc(id) {
+  const doc = S.docs.find(d => d.id===id);
+  if (!doc) return;
+  const statusClass = { verified:'b-green', processing:'b-cyan', pending:'b-amber', rejected:'b-red' };
+  const typeIcon = { pdf:'di-pdf', docx:'di-docx', xlsx:'di-xlsx', img:'di-img' };
+  const typeEmoji = { pdf:'📄', docx:'📝', xlsx:'📊', img:'🖼' };
+
+  document.getElementById('doc-modal-title').textContent = doc.name;
+  document.getElementById('doc-modal-body').innerHTML = `
+    <div class="flex items-center gap-12 mb-16">
+      <div class="doc-file-icon ${typeIcon[doc.type]||'di-pdf'}" style="width:48px;height:48px;font-size:22px">${typeEmoji[doc.type]||'📄'}</div>
+      <div>
+        <div style="font-size:16px;font-weight:700;color:var(--t0)">${doc.name}</div>
+        <div class="font-mono text-xs text-muted mt-4">${doc.uid} · ${doc.size}</div>
+      </div>
+      <span class="badge ${statusClass[doc.status]||'b-gray'}" style="margin-left:auto">${doc.status}</span>
+    </div>
+    <div class="flex gap-8 mb-20 flex-wrap">
+      <div class="card card-sm" style="flex:1;min-width:120px"><div class="card-label">Startup</div><div style="font-size:13px;font-weight:600;color:var(--t0)">${doc.startup}</div></div>
+      <div class="card card-sm" style="flex:1;min-width:120px"><div class="card-label">Category</div><div style="font-size:13px;font-weight:600;color:var(--t0)">${doc.req}</div></div>
+      <div class="card card-sm" style="flex:1;min-width:120px"><div class="card-label">Uploaded</div><div style="font-size:13px;font-weight:600;color:var(--t0)">${doc.date}</div></div>
+    </div>
+    ${doc.extracted && Object.keys(doc.content).length ? `
+    <div class="section-title mb-12">◈ AI Extracted Data</div>
+    <div class="card" style="padding:12px 16px">
+      ${Object.entries(doc.content).map(([k,v]) => `
+        <div class="extracted-field">
+          <div class="ef-key">${k}</div>
+          <div class="ef-val">${v}</div>
+          <div class="ef-conf">98%</div>
+        </div>`).join('')}
+    </div>` : `
+    <div class="card" style="text-align:center;padding:24px;color:var(--t3)">
+      <div style="font-size:24px;margin-bottom:8px">◈</div>
+      <div>${doc.status==='processing' ? 'AI extraction in progress…' : 'No extracted data available'}</div>
+    </div>`}`;
+
+  document.getElementById('upload-modal').classList.remove('open');
+  document.getElementById('doc-modal').classList.add('open');
+}
+
+function quickVerify(id) {
+  S.docs = S.docs.map(d => d.id===id ? {...d, status:'verified', extracted:true} : d);
+  renderDocuments();
+  toast('Document verified successfully', 'success');
+  addActivity(`Document #EZD-2024-0004${id} verified`);
+}
+
+function deleteDoc(id) {
+  S.docs = S.docs.filter(d => d.id!==id);
+  document.getElementById('doc-count').textContent = S.docs.length;
+  renderDocuments();
+  toast('Document deleted');
+}
+
+function verifyDoc() {
+  closeModal('doc-modal');
+  toast('Document verified', 'success');
+}
+
+function addActivity(text) {
+  const feed = document.getElementById('activity-feed');
+  if (!feed) return;
+  const item = document.createElement('div');
+  item.className = 'activity-item';
+  item.innerHTML = `<div class="ai-dot" style="background:var(--cyan)"></div><div><div class="ai-text">${text}</div><div class="ai-time">Just now</div></div>`;
+  feed.insertBefore(item, feed.firstChild);
+}
+
+// ───────────────────────────────────────────
+// CHECKLIST
+// ───────────────────────────────────────────
+function renderChecklist() {
+  const done = CHECKLIST.filter(c => c.done).length;
+  const total = CHECKLIST.length;
+  const pct = Math.round((done/total)*100);
+
+  document.getElementById('folder-pct').textContent = pct + '%';
+  document.getElementById('folder-prog').style.width = pct + '%';
+  document.getElementById('done-count').textContent = done;
+  document.getElementById('total-req').textContent = total;
+
+  const statusBadge = done===total ? '<span class="badge b-green">✓ Complete</span>' : '<span class="badge b-amber">Incomplete</span>';
+  document.getElementById('folder-status-badge').innerHTML = statusBadge;
+
+  document.getElementById('checklist-items').innerHTML = CHECKLIST.map(c => `
+    <div class="check-item">
+      <div class="check-icon ${c.done?'ci-done':'ci-miss'}">${c.done?'✓':'!'}</div>
+      <div style="flex:1">
+        <div class="check-label">${c.name}</div>
+        <div class="check-sub">${c.category} ${c.docUid ? '· '+c.docUid : ''}</div>
+      </div>
+      ${c.done ? '<span class="badge b-green">Submitted</span>' : '<button class="btn btn-xs btn-ghost" onclick="openUploadModal()">Upload</button>'}
+    </div>`).join('');
+
+  const missing = CHECKLIST.filter(c => !c.done);
+  document.getElementById('missing-count').textContent = missing.length;
+  document.getElementById('missing-alerts').innerHTML = missing.length ?
+    missing.map(m => `
+      <div class="flex items-center gap-10 mb-8 p-10" style="background:var(--red-bg);border:1px solid rgba(255,82,82,.2);border-radius:var(--r);padding:10px">
+        <span style="color:var(--red)">!</span>
+        <div style="flex:1"><div class="text-sm" style="font-weight:500;color:var(--t0)">${m.name}</div><div class="text-xs text-muted">${m.category}</div></div>
+        <button class="btn btn-xs btn-ghost" onclick="openUploadModal();toast('Upload ${m.name}')">Upload</button>
+      </div>`).join('') :
+    '<div style="color:var(--green);text-align:center;padding:16px">✓ All documents submitted!</div>';
+}
+
+// ───────────────────────────────────────────
+// CONFLICTS
+// ───────────────────────────────────────────
+function renderConflicts(tab) {
+  const container = document.getElementById('conflict-content');
+  if (tab==='open') {
+    container.innerHTML = `
+      <div class="conflict-card">
+        <div class="cf-header">
+          <span class="badge b-red">⚡ Mismatch</span>
+          <span style="font-size:13px;font-weight:600;color:var(--t0)">Revenue Conflict — AgriSolutions</span>
+          <span class="badge b-gray" style="margin-left:auto">Critical</span>
+        </div>
+        <div class="cf-body">Revenue figures do not match between Balance Sheet and GST Returns. Difference of ₹8,50,000 detected.</div>
+        <div class="cf-values">
+          <div class="cf-val"><div class="cf-val-label">Balance Sheet</div><div class="cf-val-text">₹1,20,00,000</div><div class="text-xxs text-muted mt-4">EZD-2024-00036</div></div>
+          <div class="cf-val"><div class="cf-val-label">GST Returns</div><div class="cf-val-text">₹1,11,50,000</div><div class="text-xxs text-muted mt-4">EZD-2024-00034</div></div>
+        </div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-xs btn-success" onclick="resolveConflict(this)">✓ Mark Resolved</button>
+          <button class="btn btn-xs btn-ghost">Request Clarification</button>
+          <button class="btn btn-xs btn-danger">Escalate</button>
+        </div>
+      </div>
+      <div class="conflict-card amber">
+        <div class="cf-header">
+          <span class="badge b-amber">⚡ Conflict</span>
+          <span style="font-size:13px;font-weight:600;color:var(--t0)">Date Mismatch — TechVenture Labs</span>
+          <span class="badge b-gray" style="margin-left:auto">Medium</span>
+        </div>
+        <div class="cf-body">Incorporation date differs between PAN Card and Certificate of Incorporation by 2 months.</div>
+        <div class="cf-values">
+          <div class="cf-val"><div class="cf-val-label">PAN Card</div><div class="cf-val-text">14 Mar 2021</div></div>
+          <div class="cf-val"><div class="cf-val-label">Inc. Certificate</div><div class="cf-val-text">02 Jan 2021</div></div>
+        </div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-xs btn-success" onclick="resolveConflict(this)">✓ Mark Resolved</button>
+          <button class="btn btn-xs btn-ghost">Request Clarification</button>
+        </div>
+      </div>`;
+  } else if (tab==='redflags') {
+    container.innerHTML = `
+      ${['Late Payment clause found in partnership MoU — TechVenture Labs',
+         'Legal Dispute mentioned in audit report — AgriSolutions',
+         'Insolvency risk indicator detected in cash flow statement'].map((msg,i) => `
+        <div class="conflict-card" style="margin-bottom:10px">
+          <div class="cf-header"><span class="badge b-red">🚨 Red Flag</span><span style="font-size:13px;font-weight:600;color:var(--t0);margin-left:8px">Alert ${i+1}</span></div>
+          <div class="cf-body">${msg}</div>
+          <div class="flex gap-8 mt-10">
+            <button class="btn btn-xs btn-ghost" onclick="toast('Alert dismissed')">Dismiss</button>
+            <button class="btn btn-xs btn-danger" onclick="toast('Escalated to admin')">Escalate</button>
+          </div>
+        </div>`).join('')}`;
+  } else {
+    container.innerHTML = `
+      <div class="card" style="text-align:center;padding:32px;color:var(--t2)">
+        <div style="font-size:28px;margin-bottom:8px">✅</div>
+        <div style="font-size:14px;font-weight:600;color:var(--t0)">1 resolved conflict</div>
+        <div class="text-sm text-muted mt-4">Revenue discrepancy — HealthStart Inc — resolved by Rajesh Kumar</div>
+      </div>`;
+  }
+}
+
+function resolveConflict(btn) {
+  btn.closest('.conflict-card').style.opacity='0.4';
+  btn.closest('.conflict-card').style.pointerEvents='none';
+  document.getElementById('stat-conflicts').textContent = '1';
+  document.getElementById('conflict-count').textContent = '1';
+  toast('Conflict marked as resolved', 'success');
+}
+
+function switchConflictTab(tab, el) {
+  document.querySelectorAll('.tabs .tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderConflicts(tab);
+}
+
+// ───────────────────────────────────────────
+// AI ASSISTANT
+// ───────────────────────────────────────────
+function initAI() {
+  const msgs = document.getElementById('chat-messages');
+  if (!msgs.children.length) {
+    addAIMsg(`Hello! I'm EzDoc AI, powered by Hugging Face models (Mistral + BERT). I can help you:
+
+• Query documents in plain English
+• Detect conflicts & red flags
+• Summarize startup data
+• Generate database reports
+
+Try asking me something!`);
+  }
+
+  const quickQ = [
+    'Show me all startups with missing documents',
+    'Total revenue across all startups Q3',
+    'List documents with red flags',
+    'Which startups have conflicts?',
+    'Generate compliance summary for TechVenture Labs',
+  ];
+  document.getElementById('quick-queries').innerHTML = quickQ.map(q => `
+    <button class="btn btn-ghost btn-sm w-full" style="text-align:left;justify-content:flex-start" onclick="sendQuickQuery('${q}')">${q}</button>`).join('');
+
+  document.getElementById('ai-insights').innerHTML = [
+    { icon:'📉', color:'var(--amber)', text:'AgriSolutions revenue 12% below forecast for Q3' },
+    { icon:'🚨', color:'var(--red)', text:'3 red flag keywords detected across 2 documents' },
+    { icon:'📋', color:'var(--cyan)', text:'4 startups have incomplete document checklists' },
+    { icon:'✅', color:'var(--green)', text:'HealthStart Inc has highest compliance score: 88%' },
+  ].map(i => `
+    <div class="flex gap-10 mb-10" style="padding:10px;background:var(--bg-2);border-radius:var(--r)">
+      <span style="font-size:18px">${i.icon}</span>
+      <div class="text-sm" style="color:var(--t1)">${i.text}</div>
+    </div>`).join('');
+}
+
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  document.getElementById('chat-send-btn').disabled = true;
+
+  addUserMsg(msg);
+  S.chatHistory.push({ role:'user', content:msg });
+
+  const typingEl = addTypingIndicator();
+
+  try {
+    const systemPrompt = `You are EzDoc AI, an intelligent assistant for an incubation centre document management platform. You help admins, mentors, and startups with:
+- Document queries and analysis
+- Conflict detection and resolution
+- Compliance checking
+- Financial data extraction
+- Report generation
+
+Current platform data:
+- 8 active startups
+- ${S.docs.length} documents in system
+- 2 open conflicts
+- 3 pending user approvals
+- Red flags: Late Payment, Legal Dispute detected
+
+Be concise, professional, and data-driven. When answering queries, present results in a structured format. Keep responses under 150 words.`;
+
+    const messages = S.chatHistory.slice(-8).map(m => ({ role:m.role, content:m.content }));
+    messages[0] = { role:'user', content:systemPrompt + '\n\nUser: ' + messages[0].content };
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:1000, messages })
+    });
+
+    typingEl.remove();
+    const data = await res.json();
+    const reply = data.content?.map(b=>b.text||'').join('') || 'No response received.';
+    S.chatHistory.push({ role:'assistant', content:reply });
+    addAIMsg(reply);
+  } catch(err) {
+    typingEl.remove();
+    addAIMsg('Unable to reach AI service. Please check your connection. In production, this uses Hugging Face Inference API (Mistral-7B) for free AI capabilities.');
+  }
+
+  document.getElementById('chat-send-btn').disabled = false;
+  document.getElementById('chat-messages').scrollTop = 99999;
+}
+
+function sendQuickQuery(q) {
+  document.getElementById('chat-input').value = q;
+  sendChat();
+}
+
+function globalAiSearch() {
+  const q = document.getElementById('global-ai-input').value.trim();
+  if (!q) return;
+  showView('ai');
+  document.getElementById('chat-input').value = q;
+  setTimeout(sendChat, 200);
+  document.getElementById('global-ai-input').value = '';
+}
+
+function addAIMsg(text) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = `<div class="msg-av ai">Ez</div><div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function addUserMsg(text) {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg user';
+  div.innerHTML = `<div class="msg-av user">U</div><div class="msg-bubble">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function addTypingIndicator() {
+  const msgs = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = `<div class="msg-av ai">Ez</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+  return div;
+}
+
+// ───────────────────────────────────────────
+// TEMPLATES
+// ───────────────────────────────────────────
+function renderTemplates() {
+  const templates = [
+    { name:'Monthly Report Template', desc:'Auto-fills startup name, revenue, documents count, compliance score', placeholders:['{{startup_name}}','{{total_revenue}}','{{doc_count}}','{{compliance_score}}'], category:'Reports', version:'v2.1' },
+    { name:'MoU Agreement', desc:'Partnership agreement with pre-filled party details, dates, and terms', placeholders:['{{party_a}}','{{party_b}}','{{start_date}}','{{duration}}'], category:'Legal', version:'v1.5' },
+    { name:'Compliance Certificate', desc:'Incubation compliance certificate with all verified document references', placeholders:['{{startup_name}}','{{centre_name}}','{{issue_date}}'], category:'Compliance', version:'v3.0' },
+  ];
+
+  document.getElementById('template-cards').innerHTML = templates.map((t,i) => `
+    <div class="card">
+      <div class="flex items-center gap-10 mb-12">
+        <div class="stat-icon si-purple" style="margin:0">⊟</div>
+        <div>
+          <div style="font-size:14px;font-weight:700;color:var(--t0)">${t.name}</div>
+          <div class="text-xs text-muted mt-2">${t.category} · ${t.version}</div>
+        </div>
+      </div>
+      <div class="text-sm text-muted mb-12">${t.desc}</div>
+      <div class="mb-12">${t.placeholders.map(p => `<span class="badge b-purple" style="margin:2px;font-family:monospace">${p}</span>`).join('')}</div>
+      <div class="flex gap-6">
+        <button class="btn btn-primary btn-sm" onclick="generateFromTemplate('${t.name}')">⚡ Generate</button>
+        <button class="btn btn-ghost btn-sm">Edit</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('generated-docs').innerHTML = `
+    <div class="doc-item" onclick="toast('Opening generated document…')">
+      <div class="doc-file-icon di-docx">📝</div>
+      <div class="doc-meta"><div class="doc-name">Monthly_Report_TechVenture_Jan2025.docx</div><div class="doc-uid">Generated 2 hr ago · From: Monthly Report Template</div></div>
+      <span class="badge b-green">Ready</span>
+      <div class="doc-actions"><button class="btn btn-xs btn-ghost">⬇ Download</button></div>
+    </div>
+    <div class="doc-item" onclick="toast('Opening generated document…')">
+      <div class="doc-file-icon di-docx">📝</div>
+      <div class="doc-meta"><div class="doc-name">Compliance_Certificate_HealthStart_2024.docx</div><div class="doc-uid">Generated yesterday · From: Compliance Certificate</div></div>
+      <span class="badge b-green">Ready</span>
+      <div class="doc-actions"><button class="btn btn-xs btn-ghost">⬇ Download</button></div>
+    </div>`;
+}
+
+function generateFromTemplate(name) {
+  toast(`Generating "${name}" with AI auto-fill…`);
+  setTimeout(() => toast(`"${name}" generated successfully!`, 'success'), 2000);
+}
+
+// ───────────────────────────────────────────
+// REPORTS
+// ───────────────────────────────────────────
+function renderReports() {
+  document.getElementById('scheduled-reports').innerHTML = [
+    { label:'Monthly Summary', freq:'Every 1st of month', next:'Feb 1, 2025', status:'active' },
+    { label:'Conflict Alert', freq:'Triggered', next:'On detection', status:'active' },
+    { label:'Quarterly Analysis', freq:'Every quarter', next:'Apr 1, 2025', status:'paused' },
+  ].map(r => `
+    <div class="flex items-center gap-10 mb-10 p-10" style="background:var(--bg-3);border-radius:var(--r)">
+      <div style="flex:1"><div class="text-sm font-bold">${r.label}</div><div class="text-xs text-muted">${r.freq} · Next: ${r.next}</div></div>
+      <span class="badge ${r.status==='active'?'b-green':'b-amber'}">${r.status}</span>
+      <div class="toggle ${r.status==='active'?'on':''}" onclick="this.classList.toggle('on')"></div>
+    </div>`).join('');
+
+  document.getElementById('report-archive').innerHTML = [
+    { name:'Monthly Summary — January 2025', date:'Feb 1, 2025', size:'840 KB', sent:'8 recipients' },
+    { name:'Monthly Summary — December 2024', date:'Jan 1, 2025', size:'920 KB', sent:'8 recipients' },
+    { name:'Q3 Quarterly Analysis', date:'Oct 5, 2024', size:'2.1 MB', sent:'3 recipients' },
+  ].map(r => `
+    <div class="doc-item">
+      <div class="doc-file-icon di-pdf">📄</div>
+      <div class="doc-meta"><div class="doc-name">${r.name}</div><div class="doc-uid">${r.date} · ${r.size} · Sent to ${r.sent}</div></div>
+      <div class="doc-actions"><button class="btn btn-xs btn-ghost">⬇ Download</button><button class="btn btn-xs btn-ghost">📧 Resend</button></div>
+    </div>`).join('');
+}
+
+function generateReport() {
+  const type = document.getElementById('report-type').value;
+  toast(`Generating "${type}"…`);
+  setTimeout(() => toast(`Report generated and emailed to all recipients!`, 'success'), 2000);
+}
+function previewReport() { toast('Opening report preview…'); }
+
+// ───────────────────────────────────────────
+// USER APPROVALS
+// ───────────────────────────────────────────
+function renderUsers(tab) {
+  const container = document.getElementById('user-content');
+  if (tab==='pending') {
+    container.innerHTML = S.pendingApprovals.length ? S.pendingApprovals.map(u => `
+      <div class="approval-card" id="approval-${u.id}">
+        <div class="user-av ${u.role==='mentor'?'av-mentor':'av-startup'}" style="width:40px;height:40px;font-size:14px">${u.name[0]}</div>
+        <div class="ac-info">
+          <div class="ac-name">${u.name}</div>
+          <div class="ac-meta">${u.email} · ${u.company} · Applied ${u.applied}</div>
+        </div>
+        <span class="badge b-amber">${u.role}</span>
+        <div class="ac-actions">
+          <button class="btn btn-success btn-sm" onclick="approveUser(${u.id},this)">✓ Approve</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectUser(${u.id},this)">✗ Reject</button>
+          <button class="btn btn-ghost btn-sm">View</button>
+        </div>
+      </div>`).join('') :
+    '<div style="text-align:center;padding:40px;color:var(--t3)">No pending approvals</div>';
+  } else if (tab==='active') {
+    const active = [
+      { name:'Rajesh Kumar', email:'admin@ezdoc.in', role:'admin', joined:'Jan 2024' },
+      { name:'Dr. Meera Iyer', email:'meera@mentor.in', role:'mentor', joined:'Feb 2024' },
+      { name:'Arun Patel', email:'arun@techventure.in', role:'startup', joined:'Mar 2024' },
+    ];
+    container.innerHTML = `<div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead><tbody>
+      ${active.map(u => `<tr><td class="td-main">${u.name}</td><td class="text-sm text-muted">${u.email}</td><td><span class="badge ${u.role==='admin'?'b-red':u.role==='mentor'?'b-purple':'b-cyan'}">${u.role}</span></td><td class="text-sm text-muted">${u.joined}</td><td><button class="btn btn-xs btn-danger" onclick="toast('User deactivated')">Deactivate</button></td></tr>`).join('')}
+    </tbody></table></div>`;
+  } else {
+    container.innerHTML = '<div style="text-align:center;padding:40px;color:var(--t3)">2 inactive users</div>';
+  }
+}
+
+function approveUser(id, btn) {
+  const card = document.getElementById('approval-' + id);
+  if (card) { card.style.opacity='0'; setTimeout(()=>card.remove(), 300); }
+  S.pendingApprovals = S.pendingApprovals.filter(u => u.id!==id);
+  document.getElementById('pending-count').textContent = S.pendingApprovals.length;
+  document.getElementById('stat-pending').textContent = S.pendingApprovals.length;
+  toast('User approved & notified via email', 'success');
+}
+function rejectUser(id, btn) {
+  const card = document.getElementById('approval-' + id);
+  if (card) { card.style.opacity='0'; setTimeout(()=>card.remove(), 300); }
+  S.pendingApprovals = S.pendingApprovals.filter(u => u.id!==id);
+  document.getElementById('pending-count').textContent = S.pendingApprovals.length;
+  document.getElementById('stat-pending').textContent = S.pendingApprovals.length;
+  toast('User rejected');
+}
+
+function switchUserTab(tab, el) {
+  document.querySelectorAll('.tabs .tab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderUsers(tab);
+}
+
+// ───────────────────────────────────────────
+// ANALYTICS
+// ───────────────────────────────────────────
+function renderAnalytics() {
+  const months = ['Jul','Aug','Sep','Oct','Nov','Dec','Jan'];
+  const vals = [22,28,35,30,42,39,47];
+  const max = Math.max(...vals);
+  document.getElementById('analytics-chart').innerHTML = vals.map((v,i) => `
+    <div class="bar" style="height:${(v/max)*90}px;background:linear-gradient(180deg,var(--cyan),#0044cc)" data-val="${v}"></div>`).join('');
+  document.getElementById('analytics-labels').innerHTML = months.map(m=>`<div class="bar-label">${m}</div>`).join('');
+
+  document.getElementById('type-distribution').innerHTML = [
+    { label:'PDF', pct:45, color:'var(--red)' },
+    { label:'DOCX', pct:28, color:'var(--cyan)' },
+    { label:'XLSX', pct:18, color:'var(--green)' },
+    { label:'Images', pct:9, color:'var(--purple)' },
+  ].map(t => `
+    <div style="margin-bottom:14px">
+      <div class="flex justify-between mb-4">
+        <span class="text-sm font-medium">${t.label}</span>
+        <span class="text-xs" style="color:${t.color};font-weight:700">${t.pct}%</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" style="width:${t.pct}%;background:${t.color}"></div></div>
+    </div>`).join('');
+}
+
+// ───────────────────────────────────────────
+// NOTIFICATIONS
+// ───────────────────────────────────────────
+function renderNotifications() {
+  const typeColors = { red:'var(--red)', warn:'var(--amber)', info:'var(--cyan)' };
+  document.getElementById('notif-list').innerHTML = S.notifications.map(n => `
+    <div class="notif-item ${n.read?'':'unread'}" onclick="markRead(${n.id})">
+      <div class="ni-icon" style="background:${typeColors[n.type]||'var(--cyan)'}20;color:${typeColors[n.type]||'var(--cyan)'}">${n.icon}</div>
+      <div class="ni-body">
+        <div class="ni-title">${n.title}</div>
+        <div class="ni-msg">${n.msg}</div>
+        <div class="ni-time">${n.time}</div>
+      </div>
+    </div>`).join('');
+}
+
+function toggleNotifications() {
+  const panel = document.getElementById('notif-panel');
+  panel.classList.toggle('open');
+  if (panel.classList.contains('open')) renderNotifications();
+}
+
+function markRead(id) {
+  S.notifications = S.notifications.map(n => n.id===id ? {...n, read:true} : n);
+  renderNotifications();
+  const unread = S.notifications.filter(n=>!n.read).length;
+  document.getElementById('notif-dot').style.display = unread ? '' : 'none';
+}
+
+function markAllRead() {
+  S.notifications = S.notifications.map(n=>({...n,read:true}));
+  renderNotifications();
+  document.getElementById('notif-dot').style.display = 'none';
+}
+
+// Hide notif panel on outside click
+document.addEventListener('click', e => {
+  const panel = document.getElementById('notif-panel');
+  if (!panel.contains(e.target) && !e.target.closest('.tb-icon-btn')) {
+    panel.classList.remove('open');
+  }
+});
+
+// ───────────────────────────────────────────
+// UPLOAD MODAL
+// ───────────────────────────────────────────
+function openUploadModal(type) {
+  document.getElementById('modal-title').textContent = type==='template' ? 'Upload Template' : 'Upload Document';
+  document.getElementById('upload-modal').classList.add('open');
+  document.getElementById('file-preview').innerHTML = '';
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function handleFileSelect(input) {
+  const files = Array.from(input.files);
+  showFilePreviews(files);
+}
+function handleDrop(e) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag');
+  showFilePreviews(Array.from(e.dataTransfer.files));
+}
+function showFilePreviews(files) {
+  const typeIcon = { pdf:'di-pdf', docx:'di-docx', xlsx:'di-xlsx' };
+  const typeEmoji = { pdf:'📄', docx:'📝', xlsx:'📊' };
+  document.getElementById('file-preview').innerHTML = files.map(f => {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const size = f.size > 1048576 ? (f.size/1048576).toFixed(1)+' MB' : (f.size/1024).toFixed(0)+' KB';
+    return `<div class="doc-item mb-8"><div class="doc-file-icon ${typeIcon[ext]||'di-pdf'}">${typeEmoji[ext]||'📄'}</div><div class="doc-meta"><div class="doc-name">${f.name}</div><div class="doc-uid">${size}</div></div><span class="badge b-cyan">Ready</span></div>`;
+  }).join('');
+}
+
+function uploadDocument() {
+  closeModal('upload-modal');
+  toast('Uploading & processing with AI…');
+  setTimeout(() => {
+    const newDoc = {
+      id: S.docs.length+1,
+      uid:`EZD-2024-0004${S.docs.length+2}`,
+      name:`New_Document_${Date.now()}.pdf`,
+      type:'pdf', startup:'TechVenture Labs',
+      req:'Financial Documents', status:'processing',
+      extracted:false, date:'Just now', size:'—', content:{}
+    };
+    S.docs.unshift(newDoc);
+    S.sessionDocs++;
+    document.getElementById('stat-docs').textContent = S.docs.length;
+    document.getElementById('doc-count').textContent = S.docs.length;
+    toast('Document uploaded! AI extraction in progress…', 'success');
+    setTimeout(() => {
+      S.docs = S.docs.map(d => d.id===newDoc.id ? {...d, status:'verified', extracted:true} : d);
+      toast('AI extraction complete — data saved', 'success');
+    }, 3000);
+  }, 1200);
+}
+
+// ───────────────────────────────────────────
+// TOAST
+// ───────────────────────────────────────────
+let toastTimer;
+function toast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = (type==='success'?'✓ ':type==='error'?'✗ ':'') + msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3200);
+}
+
+// ───────────────────────────────────────────
+// INIT
+// ───────────────────────────────────────────
+renderDashboard();
+renderNotifications();
+</script>
+</body>
+</html>
